@@ -1,0 +1,21 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache
+*.pyc
+.DS_Store
+
+# Virtual
+venv/
+.env
+
+# Logs
+logs/
+*.log
+
+# Seleniu
+.drivers/
