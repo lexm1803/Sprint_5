@@ -1,6 +1,7 @@
 import pytest
 from utills.user_data import UserData
 from pages.main_page import MainPage
+from pages.auth_modal import AuthModal
 
 
 class TestRegistration:
@@ -8,17 +9,16 @@ class TestRegistration:
     def test_register_new_user(self, driver):
         main_page = MainPage(driver)
         main_page.open()
+        main_page.click_login()
+        auth_modal = AuthModal(driver)
         
-        auth_modal = main_page.click_login()
-        reg_modal = auth_modal.click_no_account_button()
-        
+        auth_modal.click_no_account()
         user = UserData.random_user()
 
-        reg_modal.enter_mail(user.email)
-        reg_modal.enter_password(user.password)
-        reg_modal.enter_password_repeat(user.password)
-
-        reg_modal.click_create_accout()
+        auth_modal.enter_email(user.email)
+        auth_modal.enter_password(user.password)
+        auth_modal.enter_password_repeat(user.password)
+        auth_modal.click_register()
 
         assert main_page.is_user_avatar_visible()
         assert main_page.is_user_name_visible()
@@ -28,37 +28,34 @@ class TestRegistration:
     def test_register_invalid_email(self, driver):
         main_page = MainPage(driver)
         main_page.open()
-        
-        auth_modal = main_page.click_login()
-        reg_modal = auth_modal.click_no_account_button()
-        
-        reg_modal.enter_mail('invalid_email')
-        reg_modal.enter_password('qwerty1111')
-        reg_modal.enter_password_repeat('qwerty1111')
+        main_page.click_login()
+        auth_modal = AuthModal(driver)
 
-        reg_modal.click_create_accout()
+        auth_modal.click_no_account()
+        auth_modal.enter_email('invalid_email')
+        auth_modal.enter_password('qwerty1111')
+        auth_modal.enter_password_repeat('qwerty1111')
+        auth_modal.click_register()
 
-        assert reg_modal.has_email_error()
-        assert reg_modal.has_password_error()
-        assert reg_modal.has_password_repetition_error()
-        assert reg_modal.get_error_message_text() == 'Ошибка'
+        assert auth_modal.has_email_error()
+        assert auth_modal.has_password_error()
+        assert auth_modal.has_password_repeat_error()
+        assert auth_modal.get_reg_error_text() == 'Ошибка'
 
     def test_register_existing_user(self, driver):
         main_page = MainPage(driver)
         main_page.open()
-        
-        auth_modal = main_page.click_login()
-        reg_modal = auth_modal.click_no_account_button()
+        main_page.click_login()
+        auth_modal = AuthModal(driver)
 
+        auth_modal.click_no_account()
         user = UserData.demo()
-                
-        reg_modal.enter_mail(user.email)
-        reg_modal.enter_password(user.password)
-        reg_modal.enter_password_repeat(user.password)
+        auth_modal.enter_email(user.email)
+        auth_modal.enter_password(user.password)
+        auth_modal.enter_password_repeat(user.password)
+        auth_modal.click_register()
 
-        reg_modal.click_create_accout()
-
-        assert reg_modal.has_email_error()
-        assert reg_modal.has_password_error()
-        assert reg_modal.has_password_repetition_error()
-        assert reg_modal.get_error_message_text() == 'Ошибка'
+        assert auth_modal.has_email_error()
+        assert auth_modal.has_password_error()
+        assert auth_modal.has_password_repeat_error()
+        assert auth_modal.get_reg_error_text() == 'Ошибка'

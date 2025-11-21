@@ -34,7 +34,10 @@ class BasePage:
             return True
         except TimeoutException:
             return False
-        
+
+    def wait_element(self, locator):
+        self.wait.until(EC.presence_of_element_located(locator))
+
     def get_text(self, locator):
         return self.find_element(locator).text.strip()
     
